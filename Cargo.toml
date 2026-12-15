@@ -6,7 +6,7 @@ license = "Apache-2.0"
 description = "DRC2.0 programmable module for Dogecoin - the BRC2.0 EVM execution engine, ported to Dogecoin and DRC-20"
 homepage = "https://github.com/jonheaven/drc2.0"
 repository = "https://github.com/jonheaven/drc20-prog"
-rust-version = "1.94.1"
+rust-version = "1.94"
 
 [dependencies]
 alloy = { version = "2.5.0", features = [
