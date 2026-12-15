@@ -329,6 +329,15 @@ impl Embedded {
     }
 }
 
+/// The controller contract every DRC-20 ticker's ERC-20 wrapper hangs off,
+/// deployed in the genesis block.
+pub const CONTROLLER_ADDRESS: &str = "0xc54dd4581af2dbf18e4d90840226756e9d2b3cdb";
+
+/// `keccak256`, for selectors, topics and addresses.
+pub fn keccak256(data: &[u8]) -> [u8; 32] {
+    alloy::primitives::keccak256(data).0
+}
+
 /// `keccak256(pkscript)[12..]`, the EVM address of a Dogecoin script, as `0x…` hex.
 pub fn evm_address_of_pkscript(pkscript_hex: &str) -> Result<String, Box<dyn Error>> {
     Ok(crate::engine::get_evm_address_from_pkscript(pkscript_hex)?.to_string())
