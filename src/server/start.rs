@@ -64,7 +64,7 @@ use crate::server::rpc_server::{start_rpc_server, Brc20Prog};
 ///
 /// ```
 /// use std::error::Error;
-/// use brc20_prog::{Brc20ProgConfig, start};
+/// use drc20_prog::{Brc20ProgConfig, start};
 ///
 /// pub async fn interact_with_server() -> Result<(), Box<dyn Error>> {
 ///     // Reads BRC20_PROG_RPC_SERVER_USER and BRC20_PROG_RPC_SERVER_PASSWORD among others
@@ -81,7 +81,7 @@ use crate::server::rpc_server::{start_rpc_server, Brc20Prog};
 ///
 /// ```
 /// use std::error::Error;
-/// use brc20_prog::{Brc20ProgConfig, start};
+/// use drc20_prog::{Brc20ProgConfig, start};
 ///
 /// pub async fn run_server() -> Result<(), Box<dyn Error>> {
 ///     let server_handle = start(Brc20ProgConfig::from_env()).await?;

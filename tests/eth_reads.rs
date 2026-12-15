@@ -1,8 +1,8 @@
 use std::error::Error;
 
 use alloy::primitives::U64;
-use brc20_prog::types::{RawBytes, U64ED};
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::types::{RawBytes, U64ED};
+use drc20_prog::Brc20ProgApiClient;
 use jsonrpsee::core::client::ClientT;
 use jsonrpsee::http_client::HttpClient;
 use jsonrpsee::rpc_params;

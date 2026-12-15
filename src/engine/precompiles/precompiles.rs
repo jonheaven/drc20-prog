@@ -9,13 +9,13 @@ use revm::primitives::{AddressSet, B256, U256};
 
 use crate::engine::precompiles::btc_utils::{BitcoinDataUnavailable, BitcoinLookup};
 use crate::engine::precompiles::{
-    bip322_verify_precompile, btc_tx_details_precompile, get_locked_pkscript_precompile,
+    btc_tx_details_precompile, doge_message_verify_precompile, get_locked_pkscript_precompile,
     get_op_return_tx_id_precompile, last_sat_location_precompile,
 };
 use crate::types::PrecompileData;
 
 lazy_static::lazy_static! {
-    static ref BIP322_PRECOMPILE_ADDRESS: Address = "0x00000000000000000000000000000000000000fe".parse().expect("Invalid BIP322 precompile address");
+    static ref DOGE_MESSAGE_PRECOMPILE_ADDRESS: Address = "0x00000000000000000000000000000000000000fe".parse().expect("Invalid Dogecoin message precompile address");
     static ref BTC_TX_DETAILS_PRECOMPILE_ADDRESS: Address = "0x00000000000000000000000000000000000000fd".parse().expect("Invalid BTC transaction details precompile address");
     static ref LAST_SAT_LOCATION_PRECOMPILE_ADDRESS: Address = "0x00000000000000000000000000000000000000fc".parse().expect("Invalid last sat location precompile address");
     static ref GET_LOCKED_PK_SCRIPT_PRECOMPILE_ADDRESS: Address = "0x00000000000000000000000000000000000000fb".parse().expect("Invalid get locked pk script precompile address");
@@ -57,14 +57,14 @@ impl BRC20Precompiles {
     ) -> Self {
         let eth_precompiles = Precompiles::new(precompile_spec);
         let mut all_addresses = eth_precompiles.addresses_set().clone();
-        all_addresses.insert(*BIP322_PRECOMPILE_ADDRESS);
+        all_addresses.insert(*DOGE_MESSAGE_PRECOMPILE_ADDRESS);
         all_addresses.insert(*BTC_TX_DETAILS_PRECOMPILE_ADDRESS);
         all_addresses.insert(*LAST_SAT_LOCATION_PRECOMPILE_ADDRESS);
         all_addresses.insert(*GET_LOCKED_PK_SCRIPT_PRECOMPILE_ADDRESS);
 
         let mut custom_precompiles: HashMap<Address, CustomPrecompile> = HashMap::new();
-        custom_precompiles.insert(*BIP322_PRECOMPILE_ADDRESS, |call| {
-            Ok(bip322_verify_precompile(call))
+        custom_precompiles.insert(*DOGE_MESSAGE_PRECOMPILE_ADDRESS, |call| {
+            Ok(doge_message_verify_precompile(call))
         });
         custom_precompiles.insert(
             *BTC_TX_DETAILS_PRECOMPILE_ADDRESS,

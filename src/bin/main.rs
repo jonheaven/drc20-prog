@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::process::exit;
 
-use brc20_prog::Brc20ProgConfig;
+use drc20_prog::Brc20ProgConfig;
 use tracing::error;
 
 pub struct Args {
@@ -64,7 +64,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     println!("BRC20 Prog v{}", env!("CARGO_PKG_VERSION"));
 
-    let server = brc20_prog::start(Brc20ProgConfig::from_env().into()).await;
+    let server = drc20_prog::start(Brc20ProgConfig::from_env().into()).await;
     let Ok(server_handle) = server else {
         error!("Error starting server: {}", server.unwrap_err());
         exit(1);

@@ -12,7 +12,7 @@ lazy_static::lazy_static! {
     pub(crate) static ref PROTOCOL_VERSION: u32 = 2;
 
     static ref DB_PATH_KEY: String = "BRC20_PROG_DB_PATH".to_string();
-    static ref DB_PATH_DEFAULT: String = "target/db".to_string();
+    static ref DB_PATH_DEFAULT: String = "target/drc20-prog-db".to_string();
 
     static ref BRC20_PROG_RPC_SERVER_ENABLE_AUTH_KEY: String = "BRC20_PROG_RPC_SERVER_ENABLE_AUTH".to_string();
     static ref BRC20_PROG_RPC_SERVER_ENABLE_AUTH_DEFAULT: bool = true;
@@ -41,7 +41,7 @@ lazy_static::lazy_static! {
     static ref EVM_CALL_GAS_LIMIT: u64 = 1_000_000_000;
 
     static ref BITCOIN_RPC_URL_KEY: String = "BITCOIN_RPC_URL".to_string();
-    static ref BITCOIN_RPC_URL_DEFAULT_SIGNET: String = "http://localhost:38332".to_string();
+    static ref BITCOIN_RPC_URL_DEFAULT_SIGNET: String = "http://localhost:22555".to_string(); // Dogecoin Core mainnet RPC port
 
     static ref BITCOIN_RPC_USER_KEY: String = "BITCOIN_RPC_USER".to_string();
     static ref BITCOIN_RPC_PASSWORD_KEY: String = "BITCOIN_RPC_PASSWORD".to_string();
@@ -88,8 +88,12 @@ lazy_static::lazy_static! {
     pub static ref CONFIG: SharedData<Brc20ProgConfig> = SharedData::new(Brc20ProgConfig::from_env());
 }
 
-pub const MAX_REORG_HISTORY_SIZE: u64 = 10; // 10 blocks, this is the maximum reorg history size
-pub const MAX_BLOCK_SIZE: u64 = 4 * 1024 * 1024; // 4MB
+// Dogecoin blocks come every minute (Bitcoin: ten), so the reorg window holds 120 blocks (two
+// hours) where BRC2.0 holds 10. It also bounds how far an embedding indexer may run the engine
+// ahead of its own commits.
+pub const MAX_REORG_HISTORY_SIZE: u64 = 120;
+// MAX_BLOCK_BASE_SIZE in Dogecoin Core src/consensus/consensus.h (no witness data on Dogecoin).
+pub const MAX_BLOCK_SIZE: u64 = 1_000_000;
 pub const GAS_PER_BYTE: u64 = 12000; // 12K gas per byte
 
 pub const MAX_FUTURE_TRANSACTION_NONCES: u64 = 10; // Maximum future transaction nonces allowed
@@ -97,11 +101,11 @@ pub const MAX_FUTURE_TRANSACTION_BLOCKS: u64 = 10; // Maximum future transaction
 
 pub const GAS_PER_OP_RETURN_TX_ID: u64 = 40; // 40 gas for fetching the op return tx id
 pub const GAS_PER_BITCOIN_RPC_CALL: u64 = 400000; // 400K gas per Bitcoin RPC call
-pub const GAS_PER_BIP_322_VERIFY: u64 = 20000; // 20K gas per BIP-322 verify call
+pub const GAS_PER_DOGE_MESSAGE_VERIFY: u64 = 20000; // 20K gas per Dogecoin signed-message verify call
 pub const GAS_PER_LOCKED_PKSCRIPT: u64 = 20000; // 20K gas per locked pkscript call
 
-const CHAIN_ID: u64 = 0x4252433230; // Mainnet Chain ID: BRC20 in hex
-const CHAIN_ID_TESTNETS: u64 = 0x425243323073; // Testnets Chain ID: BRC20s in hex
+const CHAIN_ID: u64 = 0x4452433230; // Dogecoin mainnet chain id: "DRC20" in ASCII (BRC2.0 uses "BRC20")
+const CHAIN_ID_TESTNETS: u64 = 0x445243323074; // Dogecoin testnet / regtest chain id: "DRC20t"
 
 pub const CALLDATA_LIMIT: usize = 1024 * 1024; // 1MB
 
@@ -311,9 +315,12 @@ impl Brc20ProgConfig {
     /// A new instance of `Brc20ProgConfig` with the configuration values read from environment variables.
     pub fn from_env() -> Self {
         let bitcoin_rpc_network =
-            env::var(&*BITCOIN_RPC_NETWORK_KEY).unwrap_or("signet".to_string());
+            env::var(&*BITCOIN_RPC_NETWORK_KEY).unwrap_or("dogecoin".to_string());
 
-        let chain_id = if bitcoin_rpc_network == "bitcoin" || bitcoin_rpc_network == "mainnet" {
+        let chain_id = if bitcoin_rpc_network == "dogecoin"
+            || bitcoin_rpc_network == "mainnet"
+            || bitcoin_rpc_network == "bitcoin"
+        {
             CHAIN_ID
         } else {
             CHAIN_ID_TESTNETS
@@ -348,7 +355,7 @@ impl Brc20ProgConfig {
             bitcoin_rpc_password: env::var(&*BITCOIN_RPC_PASSWORD_KEY)
                 .unwrap_or(Default::default()),
             bitcoin_rpc_network: env::var(&*BITCOIN_RPC_NETWORK_KEY)
-                .unwrap_or("signet".to_string()),
+                .unwrap_or("dogecoin".to_string()),
             chain_id,
             fail_on_bitcoin_rpc_error: env::var(&*FAIL_ON_BITCOIN_RPC_ERROR_KEY)
                 .map(|x| x == "true")
@@ -757,7 +764,10 @@ mod tests {
         env::set_var(key, "mainnet");
         assert_eq!(Brc20ProgConfig::from_env().chain_id, CHAIN_ID);
 
-        env::set_var(key, "signet");
+        env::set_var(key, "dogecoin");
+        assert_eq!(Brc20ProgConfig::from_env().chain_id, CHAIN_ID);
+
+        env::set_var(key, "testnet");
         assert_eq!(Brc20ProgConfig::from_env().chain_id, CHAIN_ID_TESTNETS);
     }
 

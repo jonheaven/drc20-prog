@@ -2,7 +2,11 @@
 #![cfg_attr(not(feature = "server"), allow(dead_code, unused_imports))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
-//! This crate provides a BRC20 programmable module implementation.
+//! DRC2.0: the BRC2.0 programmable module, ported to Dogecoin.
+//!
+//! A fork of Best in Slot's `brc20-programmable-module` (Apache-2.0). The engine
+//! and its JSON-RPC surface are unchanged; the Bitcoin-specific pieces are
+//! replaced for Dogecoin (signed-message precompile, CLTV locks, chain id).
 //!
 //! It has a JSON-RPC server that runs the BRC20 programmable module, and a client
 //! for interacting with the server. The server is built using the `jsonrpsee` crate.
@@ -27,7 +31,7 @@
 //! ```
 //! use std::error::Error;
 //!
-//! use brc20_prog::Brc20ProgApiClient;
+//! use drc20_prog::Brc20ProgApiClient;
 //! use jsonrpsee::http_client::HttpClientBuilder;
 //!
 //! async fn print_block_number() -> Result<(), Box<dyn Error>> {
@@ -70,3 +74,12 @@ pub use engine::{BitcoinRpc, BitcoinRpcError};
 #[cfg(feature = "server")]
 #[cfg_attr(docsrs, doc(cfg(feature = "server")))]
 pub use server::{start, Brc20Prog};
+
+#[cfg(feature = "server")]
+#[cfg_attr(docsrs, doc(cfg(feature = "server")))]
+pub mod embed;
+
+/// The `bitcoin` crate this engine is built against, so embedders implement
+/// [`BitcoinRpc`] with the same types.
+#[cfg(feature = "server")]
+pub use bitcoin;

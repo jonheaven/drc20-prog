@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use base64::prelude::BASE64_STANDARD;
 use base64::Engine;
-use brc20_prog::{start, Brc20Prog, Brc20ProgApiClient, Brc20ProgConfig};
+use drc20_prog::{start, Brc20Prog, Brc20ProgApiClient, Brc20ProgConfig};
 use jsonrpsee::core::client::{ClientT, Error as ClientError};
 use jsonrpsee::core::params::BatchRequestBuilder;
 use jsonrpsee::http_client::HeaderMap;

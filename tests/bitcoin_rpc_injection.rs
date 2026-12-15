@@ -18,8 +18,8 @@ use bitcoin::{
     Amount, BlockHash, Network, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid,
     Witness,
 };
-use brc20_prog::types::{EthCall, RawBytes, TxReceiptED};
-use brc20_prog::{BitcoinRpc, BitcoinRpcError, Brc20Prog, Brc20ProgApiServer, Brc20ProgConfig};
+use drc20_prog::types::{EthCall, RawBytes, TxReceiptED};
+use drc20_prog::{BitcoinRpc, BitcoinRpcError, Brc20Prog, Brc20ProgApiServer, Brc20ProgConfig};
 use tempfile::TempDir;
 use test_utils::get_free_port;
 

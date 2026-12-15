@@ -2,8 +2,8 @@ use std::error::Error;
 use std::str::FromStr;
 
 use alloy::primitives::Address;
-use brc20_prog::types::{AddressED, B256ED, GetLogsFilter};
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::types::{AddressED, B256ED, GetLogsFilter};
+use drc20_prog::Brc20ProgApiClient;
 use revm::primitives::U256;
 use serde_either::SingleOrVec;
 use test_utils::spawn_test_server;

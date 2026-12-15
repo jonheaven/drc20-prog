@@ -1,8 +1,8 @@
 use std::error::Error;
 use std::net::TcpListener;
 
-use brc20_prog::types::{EthCall, RawBytes};
-use brc20_prog::{start, Brc20ProgApiClient, Brc20ProgConfig};
+use drc20_prog::types::{EthCall, RawBytes};
+use drc20_prog::{start, Brc20ProgApiClient, Brc20ProgConfig};
 use jsonrpsee::http_client::{HeaderMap, HttpClient, HttpClientBuilder};
 use jsonrpsee::server::ServerHandle;
 use rust_embed::Embed;

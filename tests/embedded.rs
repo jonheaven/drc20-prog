@@ -1,4 +1,4 @@
-use brc20_prog::{Brc20Prog, Brc20ProgApiClient, Brc20ProgApiServer, Brc20ProgConfig};
+use drc20_prog::{Brc20Prog, Brc20ProgApiClient, Brc20ProgApiServer, Brc20ProgConfig};
 use jsonrpsee::http_client::{HttpClient, HttpClientBuilder};
 use tempfile::TempDir;
 use test_utils::get_free_port;

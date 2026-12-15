@@ -1,7 +1,7 @@
 use std::error::Error;
 
-use brc20_prog::types::{EthCall, RawBytes};
-use brc20_prog::{Brc20ProgApiClient, Brc20ProgConfig};
+use drc20_prog::types::{EthCall, RawBytes};
+use drc20_prog::{Brc20ProgApiClient, Brc20ProgConfig};
 use revm::primitives::U256;
 use test_utils::{load_file_as_eth_bytes, load_file_as_string, spawn_test_server};
 

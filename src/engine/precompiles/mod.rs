@@ -1,6 +1,8 @@
-mod bip322_legacy;
-mod bip322_verify_precompile;
-pub use bip322_verify_precompile::bip322_verify_precompile;
+mod doge_message_verify_precompile;
+pub use doge_message_verify_precompile::{
+    doge_message_verify_precompile, dogecoin_message_digest, verify_dogecoin_message,
+    DOGECOIN_MESSAGE_MAGIC,
+};
 
 mod btc_tx_details_precompile;
 pub use btc_tx_details_precompile::btc_tx_details_precompile;

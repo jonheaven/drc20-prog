@@ -1,11 +1,11 @@
 [package]
-name = "brc20-prog"
-version = "0.17.2"
+name = "drc20-prog"
+version = "0.17.2-doge.1"
 edition = "2021"
 license = "Apache-2.0"
-description = "BRC20 programmable module - Smart contract execution engine compatible with BRC20 standard"
-homepage = "https://docs.brc20.build"
-repository = "https://github.com/bestinslot-xyz/brc20-programmable-module"
+description = "DRC2.0 programmable module for Dogecoin - the BRC2.0 EVM execution engine, ported to Dogecoin and DRC-20"
+homepage = "https://github.com/jonheaven/drc2.0"
+repository = "https://github.com/jonheaven/drc20-prog"
 rust-version = "1.94.1"
 
 [dependencies]
@@ -22,9 +22,9 @@ alloy-rlp = "0.3.16"
 alloy-rpc-types-trace = "2.5.0"
 alloy-sol-types = "1.7.3"
 base64 = "0.23.1"
-# Verification rules are consensus: a new bip322 release needs an activation height (see engine/hardforks.rs).
-bip322 = { version = "0.0.11", optional = true }
 bitcoin = { version = "0.32.7", optional = true }
+# Recovery for the Dogecoin signed-message precompile (0xfe). Same 0.29 line the bitcoin crate uses.
+secp256k1 = { version = "0.29", features = ["recovery"], optional = true }
 bitcoincore-rpc = { version = "0.19.0", optional = true }
 dotenvy = "0.15.0"
 either = { version = "1.15.0" }
@@ -37,7 +37,8 @@ revm = { version = "43.0.3", default-features = false, optional = true }
 revm-inspectors = { version = "0.44.3", optional = true }
 revm-bytecode = "43.0.0"
 rlimit = { version = "0.11.0", optional = true }
-rocksdb = { version = "0.25.0", optional = true }
+# Pinned to dogex's RocksDB so the engine links into the indexer (librocksdb-sys links once).
+rocksdb = { version = "0.22", optional = true }
 rs_merkle = { version = "1.4.2", optional = true }
 rust-embed = { version = "8.9.0", optional = true }
 serde = { version = "1.0.228", features = ["derive"] }
@@ -86,8 +87,8 @@ harness = false
 [features]
 default = ["server"]
 server = [
-    "bip322",
     "bitcoin",
+    "secp256k1",
     "bitcoincore-rpc",
     "hyper",
     "revm",
@@ -104,7 +105,7 @@ server = [
 ]
 
 [[bin]]
-name = "brc20-prog"
+name = "drc20-prog"
 path = "src/bin/main.rs"
 required-features = ["server"]
 

@@ -1,5 +1,5 @@
-use brc20_prog::types::{AddressED, EthCall};
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::types::{AddressED, EthCall};
+use drc20_prog::Brc20ProgApiClient;
 use criterion::{criterion_group, criterion_main, Criterion};
 use test_utils::{load_file_as_eth_bytes, print_gas_per_call, spawn_test_server};
 use tokio::runtime::Runtime;

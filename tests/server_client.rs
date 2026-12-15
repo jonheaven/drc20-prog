@@ -1,4 +1,4 @@
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::Brc20ProgApiClient;
 use test_utils::spawn_test_server;
 
 #[tokio::test]

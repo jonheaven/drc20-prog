@@ -2,8 +2,8 @@ use std::error::Error;
 use std::str::FromStr;
 
 use alloy::primitives::{Bytes, U64};
-use brc20_prog::types::{Base64Bytes, RawBytes};
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::types::{Base64Bytes, RawBytes};
+use drc20_prog::Brc20ProgApiClient;
 use revm::primitives::U256;
 use test_utils::{load_file_as_string, spawn_test_server};
 

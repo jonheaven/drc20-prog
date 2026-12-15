@@ -1,8 +1,8 @@
 use std::env;
 use std::error::Error;
 
-use brc20_prog::types::EthCall;
-use brc20_prog::Brc20ProgApiClient;
+use drc20_prog::types::EthCall;
+use drc20_prog::Brc20ProgApiClient;
 use test_utils::{load_file_as_eth_bytes, load_file_as_string, spawn_test_server};
 
 /// Local-only end-to-end check of the getTxDetails Bitcoin-RPC precompile

@@ -6,7 +6,7 @@ use std::thread::sleep;
 use std::time::Duration;
 
 use alloy::primitives::B256;
-use bitcoin::{BlockHash, KnownHrp, Network, Transaction, Txid};
+use bitcoin::{BlockHash, Network, Transaction, Txid};
 use revm::primitives::Bytes;
 
 use crate::engine::precompiles::bitcoin_rpc::{BitcoinCoreRpc, BitcoinRpc, BitcoinRpcError};
@@ -72,25 +72,14 @@ pub fn update_bitcoin_client() {
     }
 }
 
+/// Network of the chain being indexed. The `bitcoin` crate's `Network` is only a tag here:
+/// DRC2.0 runs on Dogecoin, and `Network::Bitcoin` stands for Dogecoin mainnet.
 pub fn get_bitcoin_network() -> Network {
     match CONFIG.read().bitcoin_rpc_network.as_str() {
-        "bitcoin" => Network::Bitcoin,
-        "mainnet" => Network::Bitcoin,
-        "signet" => Network::Signet,
+        "dogecoin" | "mainnet" | "bitcoin" => Network::Bitcoin,
         "testnet" => Network::Testnet,
-        "testnet4" => Network::Testnet4,
         "regtest" => Network::Regtest,
-        _ => Network::Testnet4,
-    }
-}
-
-pub fn get_bitcoin_hrp() -> KnownHrp {
-    match get_bitcoin_network() {
-        Network::Bitcoin => KnownHrp::Mainnet,
-        Network::Testnet => KnownHrp::Testnets,
-        Network::Testnet4 => KnownHrp::Testnets,
-        Network::Signet => KnownHrp::Testnets,
-        Network::Regtest => KnownHrp::Regtest,
+        _ => Network::Regtest,
     }
 }
 

@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 use std::fmt::Write;
 
-use brc20_prog::types::{AddressED, RawBytes, TxReceiptED, U256ED};
-use brc20_prog::{Brc20ProgApiClient, Brc20ProgConfig};
+use drc20_prog::types::{AddressED, RawBytes, TxReceiptED, U256ED};
+use drc20_prog::{Brc20ProgApiClient, Brc20ProgConfig};
 use jsonrpsee::http_client::HttpClient;
 
 use crate::{load_file_as_string, spawn_test_server};
