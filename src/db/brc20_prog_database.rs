@@ -204,6 +204,8 @@ impl Brc20ProgDatabase {
     /// interrupted, to the height its marker names. When the reorg history cannot reach that
     /// height, or nothing was committed before, it wipes the store instead.
     pub fn new(base_path: &Path) -> Result<Self, Box<dyn Error>> {
+        // Unix only: Windows has no NOFILE limit (rlimit exposes no Resource there).
+        #[cfg(unix)]
         rlimit::Resource::NOFILE.set(4096, 8192)?;
 
         let global = ConfigDatabase::new(base_path, "global")?;
