@@ -26,7 +26,7 @@ The rest of the Bitcoin precompiles (`0xfd` tx details, `0xfc` last sat location
 
 ## Use it
 
-* **Embedded** (what [dogex](https://github.com/jonheaven/dogex) does): open the engine with
+* **Embedded** (what dogex, the DRC2.0 reference indexer, does): open the engine with
   `Brc20Prog::open_with_bitcoin_rpc` and drive it from your block loop through
   [`embed::Embedded`](src/embed.rs), a synchronous facade with plain Rust types.
 * **As a server**: `cargo run --release` starts the JSON-RPC server. See
