@@ -1410,6 +1410,30 @@ mod tests {
     }
 
     #[test]
+    fn test_initialise_at_activation_without_empty_blocks() {
+        // DRC2.0 spec §8.1: genesis at A − 1, nothing mined below it
+        let temp_dir = TempDir::new().unwrap();
+        let db = Brc20ProgDatabase::new(temp_dir.path()).unwrap();
+        let engine = BRC20ProgEngine::new(db);
+        let genesis_hash = B256::from_slice([1; 32].as_ref());
+        let next_hash = B256::from_slice([2; 32].as_ref());
+
+        // The Bitcoin RPC check after genesis may fail here; the block must exist anyway
+        let _ = engine.initialise(genesis_hash, 1622547800, 6_499_999);
+
+        let genesis = engine.get_block_by_number(6_499_999, false).unwrap().unwrap();
+        assert_eq!(genesis.hash.bytes, genesis_hash);
+        assert_eq!(genesis.parent_hash.bytes, B256::ZERO);
+        assert!(engine.get_block_by_number(6_499_998, false).unwrap().is_none());
+
+        engine
+            .finalise_block(1622547900, 6_500_000, next_hash, 0)
+            .unwrap();
+        let block = engine.get_block_by_number(6_500_000, false).unwrap().unwrap();
+        assert_eq!(block.parent_hash.bytes, genesis_hash);
+    }
+
+    #[test]
     fn test_get_block_transaction_count_by_number() {
         let temp_dir = TempDir::new().unwrap();
         let db = Brc20ProgDatabase::new(temp_dir.path()).unwrap();

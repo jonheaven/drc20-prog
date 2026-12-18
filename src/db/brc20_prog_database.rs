@@ -919,7 +919,9 @@ impl Brc20ProgDatabase {
         gas_used: u64,
         total_time_took: u128,
     ) -> Result<BlockResponseED, Box<dyn Error>> {
-        let parent_hash = if block_number == 0 {
+        // The first block of the store has no parent: genesis at 0 (BRC2.0) or at
+        // activation − 1 (DRC2.0 spec §8.1), with no empty blocks mined below it
+        let parent_hash = if block_number == 0 || self.has_no_blocks()? {
             B256::ZERO
         } else {
             self.get_block_hash(block_number - 1)?
@@ -1025,6 +1027,19 @@ impl Brc20ProgDatabase {
             .as_ref()
             .expect(DB_MUTEX_ERROR)
             .latest(&block_hash.into())
+    }
+
+    /// `true` before the first block is finalised
+    pub fn has_no_blocks(&self) -> Result<bool, Box<dyn Error>> {
+        if self.latest_block_number.is_some() {
+            return Ok(false);
+        }
+        Ok(self
+            .db_block_number_to_hash
+            .as_ref()
+            .expect(DB_MUTEX_ERROR)
+            .last_key()?
+            .is_none())
     }
 
     pub fn get_block_hash(&self, block_number: u64) -> Result<Option<B256>, Box<dyn Error>> {
