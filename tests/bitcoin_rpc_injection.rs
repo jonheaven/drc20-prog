@@ -143,7 +143,7 @@ impl BitcoinRpc for FakeBitcoinRpc {
     }
 
     fn network(&self) -> Result<Network, BitcoinRpcError> {
-        Ok(Network::Signet)
+        Ok(Network::Testnet)
     }
 }
 
@@ -286,7 +286,7 @@ fn spend(fake: &FakeBitcoinRpc, seed: u8) -> (Txid, Txid) {
 #[tokio::test]
 async fn test_tx_details_come_from_injected_source() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
 
     let prev = transaction(vec![OutPoint::null()], vec![(5_000, &[0x51, 0x01])]);
     let prev_txid = fake.add(prev, Some((block_hash(1), 3)));
@@ -318,7 +318,7 @@ async fn test_tx_details_come_from_injected_source() {
 
 #[tokio::test]
 async fn test_unknown_transaction_fails_the_call() {
-    let embedded = open_with_fake("signet", Arc::new(FakeBitcoinRpc::default()));
+    let embedded = open_with_fake("testnet", Arc::new(FakeBitcoinRpc::default()));
     embedded.prog.brc20_mine(10, 0).await.unwrap();
 
     let unknown = transaction(vec![OutPoint::null()], vec![(1, &[0x51, 0x04])]);
@@ -331,7 +331,7 @@ async fn test_unknown_transaction_fails_the_call() {
 #[tokio::test]
 async fn test_transaction_above_current_height_fails_the_call() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
 
     let prev = transaction(vec![OutPoint::null()], vec![(2_000, &[0x51, 0x07])]);
     let prev_txid = fake.add(prev, Some((block_hash(5), 1)));
@@ -354,7 +354,7 @@ async fn test_transaction_above_current_height_fails_the_call() {
 #[tokio::test]
 async fn test_last_sat_location_comes_from_injected_source() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     let (prev_txid, txid) = spend(&fake, 0x20);
     embedded.prog.brc20_mine(10, 0).await.unwrap();
 
@@ -379,7 +379,7 @@ async fn test_last_sat_location_comes_from_injected_source() {
 #[tokio::test]
 async fn test_failed_lookup_fails_a_public_call_at_once() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
 
     // The transaction itself
@@ -416,7 +416,7 @@ async fn test_failed_lookup_fails_a_public_call_at_once() {
 #[tokio::test]
 async fn test_failed_lookup_fails_estimate_gas_and_call_many() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let (_, txid) = spend(&fake, 0x60);
     fake.fail(txid, ALWAYS);
@@ -456,7 +456,7 @@ async fn test_failed_lookup_fails_estimate_gas_and_call_many() {
 #[tokio::test]
 async fn test_failed_lookup_mid_search_fails_estimate_gas() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let latest = || Some("latest".to_string());
 
@@ -490,7 +490,7 @@ async fn test_failed_lookup_mid_search_fails_estimate_gas() {
 #[tokio::test]
 async fn test_public_call_retries_once() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let (_, txid) = spend(&fake, 0x70);
 
@@ -512,7 +512,7 @@ async fn test_public_call_retries_once() {
 #[tokio::test]
 async fn test_block_execution_retries_transient_errors() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let (_, txid) = spend(&fake, 0x80);
     fake.fail(txid, 5);
@@ -540,7 +540,7 @@ async fn test_block_execution_retries_transient_errors() {
 /// transient failures first. Returns the receipt's gas used and the trace as JSON.
 async fn block_call_after_failures(failures: u32) -> (u64, String) {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let (_, txid) = spend(&fake, 0xa0);
     fake.fail(txid, failures);
@@ -578,7 +578,7 @@ async fn test_recovered_lookup_matches_clean_block_execution() {
 #[should_panic(expected = "Bitcoin RPC unreachable")]
 async fn test_failed_lookup_panics_during_block_execution() {
     let fake = Arc::new(FakeBitcoinRpc::default());
-    let embedded = open_with_fake("signet", fake.clone());
+    let embedded = open_with_fake("testnet", fake.clone());
     embedded.prog.brc20_mine(10, 0).await.unwrap();
     let (_, txid) = spend(&fake, 0x90);
     fake.fail(txid, ALWAYS);
@@ -594,7 +594,7 @@ async fn test_failed_lookup_panics_during_block_execution() {
 #[tokio::test]
 async fn test_initialise_checks_injected_network() {
     {
-        let matching = open_with_fake("signet", Arc::new(FakeBitcoinRpc::default()));
+        let matching = open_with_fake("testnet", Arc::new(FakeBitcoinRpc::default()));
         assert!(matching
             .prog
             .brc20_initialise([0u8; 32].into(), 0, 0)

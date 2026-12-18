@@ -12,6 +12,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # rocksdb 0.22 (pinned to match dogex) builds RocksDB 8.10, whose headers use
+  # uint64_t without <cstdint>. GCC 13+ no longer pulls it in transitively.
+  CXXFLAGS: -include cstdint
 
 # The jobs run in parallel, each with its own build cache.
 jobs:
