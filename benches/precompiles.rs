@@ -11,10 +11,10 @@ fn bip322_fn(c: &mut Criterion) {
     let from_address: Option<AddressED> = Some([1u8; 20].into());
 
     let mut bip322_precompile_address = [0u8; 20];
-    bip322_precompile_address[19] = 0xfe; // BIP322 precompile address
+    bip322_precompile_address[19] = 0xfe; // Dogecoin signed-message verify precompile address
     let to_address: Option<AddressED> = Some(bip322_precompile_address.into());
 
-    let call_tx_data = load_file_as_eth_bytes("bip322_verify_call_tx_data").unwrap();
+    let call_tx_data = load_file_as_eth_bytes("doge_message_verify_call_tx_data").unwrap();
 
     let eth_call = EthCall::new(
         from_address.clone(),
@@ -22,7 +22,7 @@ fn bip322_fn(c: &mut Criterion) {
         call_tx_data.clone(),
     );
 
-    c.bench_function("Call bip322_verify", |b| {
+    c.bench_function("Call doge_message_verify", |b| {
         b.iter(|| {
             rt.block_on(async {
                 client.eth_call(eth_call.clone(), None).await.unwrap();
@@ -46,7 +46,7 @@ fn get_locked_pkscript_fn(c: &mut Criterion) {
 
     let to_address: Option<AddressED> = Some(btc_locked_pkscript_precompile.into());
 
-    let call_tx_data = load_file_as_eth_bytes("btc_get_locked_pkscript_call_tx_data").unwrap();
+    let call_tx_data = load_file_as_eth_bytes("locked_pkscript_call_tx_data").unwrap();
 
     let eth_call = EthCall::new(
         from_address.clone(),

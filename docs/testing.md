@@ -18,13 +18,13 @@ Several tests pin their output with [insta](https://insta.rs) snapshots. To acce
 
 The consensus fixtures pin everything that feeds consensus: gas accounting, call traces, receipts, logs, transaction hashing, signature handling and block trace hashes.
 
-- `tests/consensus_fixture_mainnet.rs` runs on mainnet below the PRAGUE and RLP tx hash activation heights: CANCUN rules and signing-hash transaction hashes. Chain id `0x4252433230`.
-- `tests/consensus_fixture_signet.rs` runs on signet: CANCUN blocks, the PRAGUE activation at height 275,000, PRAGUE blocks, and RLP transaction hashes. Chain id `0x425243323073`.
+- `tests/consensus_fixture_mainnet.rs` runs on Dogecoin mainnet. Chain id `0x4452433230` ("DRC20").
+- `tests/consensus_fixture_signet.rs` runs on Dogecoin testnet: early blocks, then blocks from height 275,000 (BRC2.0's signet PRAGUE height; DRC2.0 runs PRAGUE and RLP transaction hashes from genesis). Chain id `0x445243323074` ("DRC20t"). The file keeps its BRC2.0 name.
 
 Both call `run_consensus_fixture` in `test_utils/src/consensus_fixture.rs`. It starts a fresh server, calls `brc20_initialise`, and runs a fixed workload for each era of the network:
 
 1. A block that deploys the `Fixture` contract and calls storage, transient storage, memory, log, nested call, call kind and creation operations, plus a `brc20_deposit`.
-2. A block of failure and limit cases: large runtime and initcode, self-destruct, reverts and invalid opcodes, logs in failing frames, math and environment opcodes, Ethereum and BRC2.0 precompiles, precompile call kinds, an opcode probe for opcodes from later forks, one transaction per precompile edge case (`precompileEdge:*`), calls straight to a precompile and to an empty account, and two `brc20_withdraw` calls, one above the balance.
+2. A block of failure and limit cases: large runtime and initcode, self-destruct, reverts and invalid opcodes, logs in failing frames, math and environment opcodes, Ethereum and DRC2.0 precompiles, precompile call kinds, an opcode probe for opcodes from later forks, one transaction per precompile edge case (`precompileEdge:*`), calls straight to a precompile and to an empty account, and two `brc20_withdraw` calls, one above the balance.
 3. A block of pre-signed `brc20_transact` transactions: a nonce gap that is queued and filled, a high-s signature, a wrong chain id and malformed data.
 
 It then renders one text report: per block the trace hash, the block header, the raw header, the raw block, the raw receipts in transaction order and any rejected submissions, per transaction the receipt and the `callTracer` trace, and the final `brc20_balance`. The report is the insta snapshot in `tests/snapshots/consensus_fixture_{mainnet,signet}__*.snap`.
@@ -38,7 +38,8 @@ The inputs in `test_utils/data/consensus_fixture/` are pre-encoded, so the workl
 - `Fixture.sol`: the contract the fixture deploys and calls.
 - `fixture_deploy_tx_data`: the creation bytecode of `Fixture`.
 - `fixture_calls`: one `label calldata` pair per line.
-- `fixture_txs_mainnet`, `fixture_txs_testnets`: signed legacy transactions for `brc20_transact`, for chain ids "BRC20" and "BRC20s".
+- `fixture_txs_mainnet`, `fixture_txs_testnets`: signed legacy transactions for `brc20_transact`, for chain ids "DRC20" and "DRC20t".
+- `../locked_pkscript_call_tx_data`, `../doge_message_verify_call_tx_data`: inputs for the DRC2.0 precompiles at `0x…fb` (CLTV lock of a P2PKH script) and `0x…fe` (Dogecoin signed message by private key 1).
 - `malleate.py`: rewrites a signed legacy transaction into its high-s twin for the `highSCallKinds` transaction.
 
 `build.sh` regenerates all of these from `Fixture.sol`. It requires [Foundry](https://getfoundry.sh) (`forge`, `cast`) and `python3`, and compiles with solc 0.8.28, EVM version cancun and 200 optimizer runs. Changing these inputs changes every consensus fixture snapshot, so regenerate them only together with an intentional snapshot update.
@@ -49,7 +50,7 @@ test_utils/data/consensus_fixture/build.sh
 
 ## Inscription decoding corpus
 
-Inscription data decides transaction calldata, so decoding it is consensus. `test_inscription_data_corpus` in `src/api/types.rs` (built with the `server` feature) decodes every payload in `src/api/testdata/inscription_corpus.txt` and pins each outcome (decoded length and sha256, `rejected`, or `panic`) in `src/api/snapshots/brc20_prog__api__types__tests__inscription_data_corpus.snap`. A changed outcome, for example from a base64 or zstd upgrade, is a consensus change.
+Inscription data decides transaction calldata, so decoding it is consensus. `test_inscription_data_corpus` in `src/api/types.rs` (built with the `server` feature) decodes every payload in `src/api/testdata/inscription_corpus.txt` and pins each outcome (decoded length and sha256, `rejected`, or `panic`) in `src/api/snapshots/drc20_prog__api__types__tests__inscription_data_corpus.snap`. A changed outcome, for example from a base64 or zstd upgrade, is a consensus change.
 
 The corpus covers the base64, nada and zstd edge cases of `decode_bytes_from_inscription_data`. `src/api/testdata/gen_inscription_corpus.py` regenerates it and requires the `zstd` CLI:
 

@@ -319,13 +319,14 @@ mod tests {
     fn test_reorg_too_old() {
         let mut cache = BlockHistoryCacheData::<U256ED>::new(None);
 
-        for i in 1..=11 {
+        let last = MAX_REORG_HISTORY_SIZE + 1;
+        for i in 1..=last {
             let value = U256::from(100 * i);
             cache.set(i, value.into());
             assert_eq!(cache.latest().unwrap(), value.into());
         }
 
         assert!(cache.reorg(0).is_err());
-        assert_eq!(cache.latest().unwrap(), U256::from(1100).into());
+        assert_eq!(cache.latest().unwrap(), U256::from(100 * last).into());
     }
 }

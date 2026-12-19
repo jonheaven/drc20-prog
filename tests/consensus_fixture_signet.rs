@@ -1,5 +1,6 @@
-//! Pins gas, traces, receipts, logs and trace hashes on signet: CANCUN blocks, the PRAGUE
-//! activation at height 275,000, PRAGUE blocks, and RLP transaction hashes.
+//! Pins gas, traces, receipts, logs and trace hashes on Dogecoin testnet (chain id "DRC20t"):
+//! early blocks and blocks from height 275,000, the BRC2.0 PRAGUE height, which DRC2.0 runs
+//! from genesis. The era names and the file name are kept from BRC2.0's signet fixture.
 //! A snapshot diff here means a consensus change; see test_utils/src/consensus_fixture.rs.
 
 use test_utils::{run_consensus_fixture, Era, FixtureSpec, CHAIN_ID_TESTNETS};
@@ -7,7 +8,7 @@ use test_utils::{run_consensus_fixture, Era, FixtureSpec, CHAIN_ID_TESTNETS};
 #[tokio::test]
 async fn consensus_fixture_signet() {
     let report = run_consensus_fixture(FixtureSpec {
-        network: "signet",
+        network: "testnet",
         chain_id: CHAIN_ID_TESTNETS,
         eras: vec![
             Era {

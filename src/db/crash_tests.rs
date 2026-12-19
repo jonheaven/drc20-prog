@@ -432,30 +432,33 @@ fn test_crash_during_rollback_recovers_on_next_open() {
 
 #[test]
 fn test_reorg_below_a_replaced_chain_errors_and_keeps_the_store() {
+    let w = MAX_REORG_HISTORY_SIZE;
     let dir = TempDir::new().unwrap();
-    build(dir.path(), 30, 30);
+    build(dir.path(), w + 20, w + 20);
     let engine = open_engine(dir.path());
-    engine.reorg(20).unwrap();
-    execute_block(&engine, 21);
+    engine.reorg(w + 10).unwrap();
+    execute_block(&engine, w + 11);
     engine.commit_to_db().unwrap();
 
-    // The histories were pruned against block 30, so they cannot reach block 11
+    // Block 11 is within the reorg window of the current height, but the histories were pruned
+    // against block w + 20, so they cannot reach it
     let error = engine.reorg(11).err().unwrap().to_string();
     assert!(error.contains("max recorded block height"), "{}", error);
     drop(engine);
 
     let db = Brc20ProgDatabase::new(dir.path()).unwrap();
     assert!(!db.has_marker());
-    assert_eq!(db.get_latest_block_height().unwrap(), 21);
+    assert_eq!(db.get_latest_block_height().unwrap(), w + 11);
 }
 
 #[test]
 fn test_history_too_short_for_the_rollback_wipes_the_store() {
+    let w = MAX_REORG_HISTORY_SIZE;
     let dir = TempDir::new().unwrap();
-    build(dir.path(), 30, 30);
+    build(dir.path(), w + 20, w + 20);
     let engine = open_engine(dir.path());
-    engine.reorg(20).unwrap();
-    execute_block(&engine, 21);
+    engine.reorg(w + 10).unwrap();
+    execute_block(&engine, w + 11);
     engine.commit_to_db().unwrap();
     drop(engine);
 
@@ -464,7 +467,7 @@ fn test_history_too_short_for_the_rollback_wipes_the_store() {
     let mut db = Brc20ProgDatabase::new(dir.path()).unwrap();
     let global = db.db_global_values.as_mut().unwrap();
     global
-        .set(MAX_BLOCK_NUMBER_KEY.to_string(), "21".to_string())
+        .set(MAX_BLOCK_NUMBER_KEY.to_string(), (w + 11).to_string())
         .unwrap();
     let error = db.reorg(11).err().unwrap();
     assert!(error.is::<HistoryTooShort>(), "{}", error);
@@ -495,24 +498,25 @@ fn test_reorg_after_losing_uncommitted_blocks_stays_allowed() {
 
 #[test]
 fn test_reorg_keeps_the_highest_block_its_histories_were_pruned_against() {
-    // Blocks 13..=25 are executed but not committed, so their pruning lives in memory until
+    // Blocks 13..=w + 15 are executed but not committed, so their pruning lives in memory until
     // the reorg writes it
+    let w = MAX_REORG_HISTORY_SIZE;
     let dir = TempDir::new().unwrap();
     build(dir.path(), 12, 12);
     let engine = open_engine(dir.path());
-    for n in 13..=25 {
+    for n in 13..=w + 15 {
         execute_block(&engine, n);
     }
-    engine.reorg(16).unwrap();
+    engine.reorg(w + 6).unwrap();
 
-    // The histories were pruned against block 25, so they cannot reach block 6
+    // The histories were pruned against block w + 15, so they cannot reach block 6
     let error = engine.reorg(6).err().unwrap().to_string();
     assert!(error.contains("max recorded block height"), "{}", error);
     drop(engine);
 
     let db = Brc20ProgDatabase::new(dir.path()).unwrap();
     assert!(!db.has_marker());
-    assert_eq!(db.get_latest_block_height().unwrap(), 16);
+    assert_eq!(db.get_latest_block_height().unwrap(), w + 6);
 }
 
 #[test]
