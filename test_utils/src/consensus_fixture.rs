@@ -13,10 +13,10 @@ use jsonrpsee::http_client::HttpClient;
 
 use crate::{load_file_as_string, spawn_test_server};
 
-/// Mainnet chain id ("BRC20").
-pub const CHAIN_ID_MAINNET: u64 = 0x4252433230;
-/// Signet/testnet chain id ("BRC20s").
-pub const CHAIN_ID_TESTNETS: u64 = 0x425243323073;
+/// Mainnet chain id ("DRC20").
+pub const CHAIN_ID_MAINNET: u64 = 0x4452433230;
+/// Testnet/regtest chain id ("DRC20t").
+pub const CHAIN_ID_TESTNETS: u64 = 0x445243323074;
 
 const PKSCRIPT: &str = "7465737420706b736372697074"; // "test pkscript"
 const TICKER: &str = "FIXT";

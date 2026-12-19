@@ -1,5 +1,5 @@
-//! Pins gas, traces, receipts, logs and trace hashes on mainnet below the PRAGUE and RLP tx
-//! hash activation heights: CANCUN rules and signing-hash transaction hashes.
+//! Pins gas, traces, receipts, logs and trace hashes on Dogecoin mainnet (chain id "DRC20").
+//! DRC2.0 runs PRAGUE with RLP transaction hashes from its genesis block.
 //! A snapshot diff here means a consensus change; see test_utils/src/consensus_fixture.rs.
 
 use test_utils::{run_consensus_fixture, Era, FixtureSpec, CHAIN_ID_MAINNET};

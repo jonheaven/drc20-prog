@@ -78,8 +78,8 @@ edge_cases=(
 
 brc20_targets=() brc20_inputs=()
 brc20_targets+=(0x00000000000000000000000000000000000000fa) brc20_inputs+=(0x)
-brc20_targets+=(0x00000000000000000000000000000000000000fb) brc20_inputs+=("$(cat ../btc_get_locked_pkscript_call_tx_data)")
-brc20_targets+=(0x00000000000000000000000000000000000000fe) brc20_inputs+=("$(cat ../bip322_verify_call_tx_data)")
+brc20_targets+=(0x00000000000000000000000000000000000000fb) brc20_inputs+=("$(cat ../locked_pkscript_call_tx_data)")
+brc20_targets+=(0x00000000000000000000000000000000000000fe) brc20_inputs+=("$(cat ../doge_message_verify_call_tx_data)")
 brc20_targets+=(0x00000000000000000000000000000000000000fe) brc20_inputs+=(0xde8f50a1)
 
 join() { local IFS=,; echo "[$*]"; }
@@ -129,13 +129,13 @@ calldata_sink="0x$(zeros 2048)$(printf '01%.0s' {1..2048})"
 } > fixture_calls
 
 # Signed legacy transactions for brc20_transact, one file per chain id.
-# fixture_txs_mainnet uses chain id "BRC20", fixture_txs_testnets uses "BRC20s".
+# fixture_txs_mainnet uses chain id "DRC20", fixture_txs_testnets uses "DRC20t".
 key=0x0000000000000000000000000000000000000000000000000000000000000002
 sender="$(cast wallet address --private-key "$key")"
 contract="$(cast compute-address "$sender" --nonce 0 | awk '{print $NF}')"
 call() { awk -v l="$1" '$1 == l {print $2}' fixture_calls; }
 mktx() { cast mktx --legacy --private-key "$key" --gas-price 0 --gas-limit 0 --chain "$@"; }
-for network in mainnet:$((16#4252433230)):$((16#425243323073)) testnets:$((16#425243323073)):$((16#4252433230)); do
+for network in mainnet:$((16#4452433230)):$((16#445243323074)) testnets:$((16#445243323074)):$((16#4452433230)); do
     IFS=: read -r name chain other_chain <<<"$network"
     {
         echo "deploy $(mktx "$chain" --nonce 0 --create "$(cat fixture_deploy_tx_data)")"
